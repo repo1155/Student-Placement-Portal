@@ -7,6 +7,43 @@ import { api } from '../../api';
 import Button from '../../components/Button';
 
 const icons = { Calculator, Brain, BookOpenText, Code2 };
+const studyMaterials = [
+  {
+    title: 'LeetCode Explore',
+    provider: 'LeetCode',
+    description: 'Guided learning cards and study plans for data structures and algorithms.',
+    topics: 'Algorithms · Interview prep',
+    url: 'https://leetcode.com/explore/'
+  },
+  {
+    title: 'JavaScript Guide',
+    provider: 'MDN Web Docs',
+    description: 'A practical guide to JavaScript language fundamentals and core concepts.',
+    topics: 'JavaScript · Programming',
+    url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide'
+  },
+  {
+    title: 'Algorithms and Data Structures',
+    provider: 'freeCodeCamp',
+    description: 'Interactive lessons and projects covering JavaScript algorithms and data structures.',
+    topics: 'JavaScript · Algorithms',
+    url: 'https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/'
+  },
+  {
+    title: 'Math Courses',
+    provider: 'Khan Academy',
+    description: 'Free lessons and exercises for arithmetic, algebra, statistics, and more.',
+    topics: 'Math · Aptitude',
+    url: 'https://www.khanacademy.org/math'
+  },
+  {
+    title: 'Algorithm Visualizations',
+    provider: 'VisuAlgo',
+    description: 'Explore interactive visualizations of common data structures and algorithms.',
+    topics: 'Data structures · Algorithms',
+    url: 'https://visualgo.net/en'
+  }
+];
 
 function formatDuration(seconds) {
   const minutes = Math.round(seconds / 60);
@@ -229,6 +266,24 @@ export default function PracticePage({ onStart, onOpenResult, onResumeAttempt })
           </tbody>
         </table>
         {filteredLeetcode.length === 0 && <div className="leetcode-empty">No LeetCode questions match these filters.</div>}
+      </div>
+    </section>
+
+    <section className="study-materials">
+      <div className="practice-section-heading">
+        <div><div className="eyebrow">KEEP LEARNING</div><h2>Study materials</h2></div>
+        <span>Curated external learning resources</span>
+      </div>
+      <div className="study-material-grid">
+        {studyMaterials.map((material) => <article className="study-material-card" key={material.title}>
+          <div className="study-material-provider"><BookOpenText size={16} /><span>{material.provider}</span></div>
+          <h3>{material.title}</h3>
+          <p>{material.description}</p>
+          <span className="study-material-topics">{material.topics}</span>
+          <a href={material.url} target="_blank" rel="noreferrer">
+            Open resource <ExternalLink size={13} />
+          </a>
+        </article>)}
       </div>
     </section>
 

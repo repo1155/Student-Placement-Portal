@@ -398,6 +398,15 @@ a { color: inherit; }
 .track-footer > span { color: #858b80; font-size: 9px; }
 .track-footer .button { min-height: 35px; padding: 0 11px; font-size: 10px; }
 .practice-lower-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 15px; margin-top: 32px; }
+.study-materials { margin-top: 32px; }
+.study-material-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.study-material-card { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; padding: 17px; border: 1px solid #e6e9e1; border-radius: 9px; background: #fff; }
+.study-material-provider { display: inline-flex; align-items: center; gap: 7px; color: #63805e; font-size: 9px; font-weight: 700; }
+.study-material-card h3 { margin: 12px 0 6px; color: #384338; font: 700 13px/1.4 Manrope,sans-serif; }
+.study-material-card p { flex: 1; margin: 0; color: #777e73; font-size: 9px; line-height: 1.65; }
+.study-material-topics { margin-top: 11px; color: #92988e; font-size: 8px; }
+.study-material-card a { display: inline-flex; align-items: center; gap: 5px; margin-top: 13px; color: #4d7252; font-size: 9px; font-weight: 700; text-decoration: none; }
+.study-material-card a:hover { text-decoration: underline; }
 .practice-tip,.practice-recent { padding: 19px; border: 1px solid #e6e9e1; border-radius: 10px; background: #fff; }
 .practice-tip { display: flex; align-items: flex-start; gap: 12px; background: #f3f5ed; }
 .tip-icon { width: 33px; height: 33px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 10px; color: #65825d; background: #e4ecdc; }
@@ -627,7 +636,7 @@ a { color: inherit; }
   .practice-section-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
   .practice-section-heading h2 { font-size: 21px; }
   .practice-mode-picker { grid-template-columns: 1fr; }
-  .practice-track-grid,.practice-lower-grid { grid-template-columns: 1fr; }
+  .practice-track-grid,.practice-lower-grid,.study-material-grid { grid-template-columns: 1fr; }
   .leetcode-practice { padding: 15px 12px; }
   .leetcode-controls { grid-template-columns: 1fr 1fr; }
   .leetcode-search { grid-column: 1 / -1; }
@@ -903,6 +912,12 @@ html[data-theme="dark"] .recent-attempt small,
 html[data-theme="dark"] .track-overline { color: #9ba69a; }
 html[data-theme="dark"] .recent-attempt.resume-attempt { border-color: #3b4b3b; background: #242f25; }
 html[data-theme="dark"] .recent-attempt strong { color: #c3d0be; }
+html[data-theme="dark"] .study-material-card { border-color: #354137; background: #1d261f; }
+html[data-theme="dark"] .study-material-card h3 { color: #dce5d9; }
+html[data-theme="dark"] .study-material-card p { color: #a4aea2; }
+html[data-theme="dark"] .study-material-provider,
+html[data-theme="dark"] .study-material-card a { color: #a8c89f; }
+html[data-theme="dark"] .study-material-topics { color: #9ba69a; }
 html[data-theme="dark"] .result-answer-lines span { color: #c0cabe; }
 html[data-theme="dark"] .result-answer-lines strong,
 html[data-theme="dark"] .result-explanation > strong,
