@@ -8,7 +8,20 @@ const userSchema = new mongoose.Schema({
   school: { type: String, trim: true, maxlength: 120 },
   major: { type: String, trim: true, maxlength: 100 },
   graduationYear: { type: Number, min: 2020, max: 2100 },
+  bio: { type: String, trim: true, maxlength: 1000, default: '' },
+  portfolioUrl: { type: String, trim: true, maxlength: 250, default: '' },
+  linkedinUrl: { type: String, trim: true, maxlength: 250, default: '' },
+  resumeUrl: { type: String, trim: true, maxlength: 500, default: '' },
+  resumeFileId: { type: mongoose.Schema.Types.ObjectId, ref: 'StudentResume', default: null },
+  resumeFileName: { type: String, trim: true, maxlength: 120, default: '' },
+  resumeUploadedAt: { type: Date, default: null },
+  skills: [{ type: String, trim: true, maxlength: 40 }],
   company: { type: String, trim: true, maxlength: 120 },
+  companyWebsite: { type: String, trim: true, maxlength: 250, default: '' },
+  companyDescription: { type: String, trim: true, maxlength: 2000, default: '' },
+  companyLinkedIn: { type: String, trim: true, maxlength: 250, default: '' },
+  industry: { type: String, trim: true, maxlength: 80, default: '' },
+  companySize: { type: String, trim: true, maxlength: 40, default: '' },
   savedJobs: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Job' }]
 }, { timestamps: true });
 

@@ -20,6 +20,9 @@ body { margin: 0; min-width: 360px; }
 button, input, textarea, select { font: inherit; }
 button { color: inherit; cursor: pointer; }
 a { color: inherit; }
+:where(button, a, input, textarea, select):focus-visible { outline: 3px solid #6e9168; outline-offset: 3px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.mobile-menu-toggle { display: none; }
 .app-shell { overflow: hidden; }
 .topbar { background: rgba(248, 249, 245, .94); border-bottom: 1px solid rgba(229, 232, 223, .85); position: sticky; top: 0; z-index: 8; backdrop-filter: blur(14px); }
 .topbar-inner { max-width: 1200px; height: 74px; margin: 0 auto; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; }
@@ -117,6 +120,8 @@ a { color: inherit; }
 .saved-filter span { border-radius: 10px; padding: 2px 6px; background: #eff0eb; }
 .saved-filter.active { color: #3b6146; }
 .listings-heading { display: flex; justify-content: space-between; align-items: center; margin: 28px 0 15px; color: #898c84; font-size: 10px; }
+.listing-controls { display: inline-flex; align-items: center; gap: 14px; }
+.clear-filters { border: 0; padding: 4px 0; background: none; color: #4d7252; font-size: 10px; font-weight: 700; }
 .listing-counter { font: 700 13px Manrope; color: #3b4138; }
 .sort-button { display: inline-flex; align-items: center; gap: 7px; border: 0; background: none; color: #73796f; font-size: 10px; }
 .sort-button select { max-width: 115px; border: 0; appearance: none; outline: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
@@ -230,6 +235,10 @@ a { color: inherit; }
 .application-info { flex: 1; }
 .application-info .job-company { margin-top: 0; }
 .application-info h3 { margin: 4px 0 8px; }
+.application-timeline { display: flex; flex-wrap: wrap; gap: 7px 16px; margin: 12px 0 0; padding: 11px 0 0; border-top: 1px solid #eff0ec; list-style: none; }
+.application-timeline li { display: inline-flex; align-items: center; gap: 5px; color: #64705f; font-size: 9px; }
+.application-timeline time { color: #91968d; font-size: 8px; }
+.timeline-dot { width: 7px; height: 7px; border-radius: 50%; background: #779a70; }
 .status-pill { display: inline-flex; align-items: center; padding: 7px 10px; border-radius: 15px; color: #6b705f; background: #f1f2eb; font-size: 9px; font-weight: 700; white-space: nowrap; }
 .status-reviewing,.status-interview { color: #8a6734; background: #f7f0e1; }
 .status-offer { color: #376346; background: #eaf4e9; }
@@ -248,6 +257,18 @@ a { color: inherit; }
 .applicant-info { display: grid; gap: 3px; flex: 1; }
 .applicant-info strong { color: #454c42; font-size: 10px; }
 .applicant-info span { color: #878b83; font-size: 9px; }
+.applicant-info .applicant-skills { color: #64785e; }
+.applicant-filters { display: flex; gap: 12px; align-items: center; margin: 0 0 18px; padding: 12px; border: 1px solid #e6e9e1; border-radius: 8px; background: #fff; }
+.applicant-search { display: flex; align-items: center; flex: 1; gap: 8px; color: #81877c; }
+.applicant-search input,.applicant-status-filter select { min-width: 0; min-height: 36px; border: 1px solid #e2e6dd; border-radius: 6px; background: #fff; color: #465043; font-size: 10px; }
+.applicant-search input { width: 100%; padding: 0 10px; }
+.applicant-status-filter { display: flex; align-items: center; gap: 8px; color: #71796d; font-size: 9px; white-space: nowrap; }
+.applicant-status-filter select { padding: 0 9px; }
+.applicant-card + .applicant-card { border-top: 1px solid #f1f2ee; }
+.applicant-management { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(120px,1fr) auto; align-items: end; gap: 9px; padding: 0 0 12px 39px; }
+.applicant-management label { display: grid; gap: 5px; color: #747b70; font-size: 8px; font-weight: 700; }
+.applicant-management input,.applicant-management textarea { width: 100%; min-width: 0; padding: 7px 8px; border: 1px solid #e3e7df; border-radius: 5px; color: #4a5247; font-size: 9px; font-weight: 400; resize: vertical; }
+.applicant-management .button { min-height: 32px; padding: 0 9px; font-size: 9px; }
 .resume-link { display: inline-flex; align-items: center; gap: 4px; color: #507052; text-decoration: none; font-size: 9px; font-weight: 700; }
 .no-applicants { color: #8b9087; font-size: 10px; }
 .notice + main { scroll-margin-top: 90px; }
@@ -255,6 +276,58 @@ a { color: inherit; }
 .saved-next-step { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-top: 22px; padding: 16px 18px; border: 1px solid #e5e9e0; border-radius: 9px; background: #f2f5ed; }
 .saved-next-step > div { display: flex; align-items: center; gap: 10px; color: #5e6f59; font-size: 11px; }
 .saved-next-step svg { flex: 0 0 auto; color: #547453; }
+.profile-completion { width: min(250px, 100%); padding: 12px 14px; border: 1px solid #e3e8de; border-radius: 8px; background: #fff; }
+.profile-completion > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.profile-completion strong { color: #3e6445; font: 700 18px Manrope,sans-serif; }
+.profile-completion span { color: #81877c; font-size: 9px; }
+.profile-progress { height: 5px; margin-top: 9px; overflow: hidden; border-radius: 4px; background: #e9eee5; }
+.profile-progress span { height: 100%; display: block; border-radius: inherit; background: #6d9068; transition: width .2s ease; }
+.profile-layout { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); align-items: start; gap: 14px; }
+.profile-panel { min-width: 0; padding: 21px; border: 1px solid #e5e9e0; border-radius: 10px; background: #fff; }
+.profile-panel-heading { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 20px; }
+.profile-panel-icon { width: 34px; height: 34px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 9px; color: #547250; background: #edf2e9; }
+.profile-panel-heading h2 { margin: 2px 0 5px; color: #374337; font: 700 14px Manrope,sans-serif; }
+.profile-panel-heading p { margin: 0; color: #858b80; font-size: 9px; line-height: 1.5; }
+.profile-form { gap: 12px; }
+.profile-save { width: 100%; }
+.resume-preview { display: inline-flex; align-items: center; gap: 6px; width: fit-content; color: #4e7050; font-size: 9px; font-weight: 700; text-decoration: none; }
+.resume-upload-section { display: grid; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #eff0ec; }
+.resume-upload-heading { display: flex; align-items: center; gap: 9px; color: #557451; }
+.resume-upload-heading div { display: grid; gap: 3px; }
+.resume-upload-heading strong { color: #454e42; font-size: 10px; }
+.resume-upload-heading span,.privacy-note { color: #858b80; font-size: 9px; line-height: 1.5; }
+.uploaded-resume { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #e7ebe3; border-radius: 6px; background: #fbfcf9; }
+.uploaded-resume a { display: inline-flex; align-items: center; gap: 7px; min-width: 0; overflow-wrap: anywhere; color: #4e7050; font-size: 9px; font-weight: 700; text-decoration: none; }
+.resume-upload-form { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 10px; }
+.resume-upload-form label { display: grid; gap: 6px; color: #52594f; font-size: 10px; font-weight: 700; }
+.resume-upload-form input { width: 100%; min-width: 0; padding: 8px; border: 1px solid #e2e5dc; border-radius: 6px; color: #6f766b; background: #fff; font-size: 9px; }
+.privacy-note { margin: 0; }
+.company-profile-meta { display: block; margin-top: 9px; color: #788273; font-size: 9px; }
+.resume-choice-group { display: grid; gap: 9px; margin: 0; padding: 12px; border: 1px solid #e5e9e0; border-radius: 7px; }
+.resume-choice-group legend { padding: 0 5px; color: #52594f; font-size: 10px; font-weight: 700; }
+.resume-choice-group label { display: flex; align-items: center; gap: 7px; color: #646c60; font-size: 10px; }
+.resume-choice-group input { accent-color: #52744f; }
+.saved-search-list { display: grid; }
+.saved-search-item { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 9px; padding: 12px 0; border-top: 1px solid #eff0ec; }
+.saved-search-description { display: grid; gap: 4px; min-width: 0; }
+.saved-search-description strong { overflow: hidden; color: #454e42; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.saved-search-description span { color: #858b80; font-size: 8px; line-height: 1.4; }
+.alert-toggle { display: inline-flex; align-items: center; gap: 5px; color: #727a6e; font-size: 8px; white-space: nowrap; }
+.alert-toggle input { accent-color: #52744f; }
+.icon-action { width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 6px; color: #8a685f; background: #f8efec; }
+.saved-search-empty { display: flex; align-items: flex-start; gap: 9px; padding: 13px 0; border-top: 1px solid #eff0ec; color: #71806d; }
+.saved-search-empty p { margin: 0; color: #858b80; font-size: 9px; line-height: 1.6; }
+.profile-email-note { display: flex; align-items: flex-start; gap: 6px; margin: 15px 0 0; padding-top: 11px; border-top: 1px solid #eff0ec; color: #898f85; font-size: 8px; line-height: 1.5; }
+.profile-email-note svg { flex: 0 0 auto; }
+.profile-loading { padding: 13px 0; color: #81877c; font-size: 9px; }
+.profile-next-step { display: flex; justify-content: space-between; gap: 12px; margin-top: 15px; padding: 14px 16px; border-radius: 8px; background: #f1f4ed; color: #66745f; font-size: 10px; }
+.profile-next-step a { display: inline-flex; align-items: center; gap: 5px; color: #4c6c4a; font-weight: 700; text-decoration: none; }
+.company-profile-card { padding: 19px; border: 1px solid #e8ebe4; border-radius: 8px; background: linear-gradient(145deg,#f3f5ef,#faf8f1); }
+.company-profile-card .eyebrow { font-size: 8px; }
+.company-profile-card h3 { margin: 11px 0 8px; color: #354336; font: 700 18px Manrope,sans-serif; }
+.company-profile-card p { margin: 0; color: #6f786c; font-size: 10px; line-height: 1.7; white-space: pre-wrap; }
+.company-profile-url { display: block; margin-top: 12px; color: #567452; font-size: 9px; overflow-wrap: anywhere; }
+.company-website { display: inline-flex; align-items: center; gap: 5px; margin-top: 9px; color: #4c704c; font-size: 10px; font-weight: 700; text-decoration: none; }
 .back-link { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 20px; padding: 7px 0; border: 0; background: none; color: #5e725c; font-size: 11px; font-weight: 700; }
 .job-detail-page { max-width: 900px; }
 .job-detail-card { padding: 32px 36px; border: 1px solid #e4e8df; border-radius: 12px; background: white; box-shadow: 0 12px 35px #334c3010; }
@@ -428,15 +501,18 @@ a { color: inherit; }
 }
 @media (max-width: 600px) {
   body { min-width: 320px; }
-  .topbar-inner { height: 64px; padding: 0 17px; }
+  .topbar-inner { height: 64px; padding: 0 12px; }
+  .topbar-inner { position: relative; }
   .brand { font-size: 18px; }
   .brand-mark { width: 27px; height: 27px; }
   .topbar-inner { height: auto; min-height: 64px; flex-wrap: wrap; padding-top: 11px; }
-  .main-nav { display: flex; order: 3; justify-content: flex-start; flex-basis: 100%; height: 37px; margin: 9px 0 0; gap: clamp(10px, 4vw, 18px); overflow-x: auto; border-top: 1px solid #e8eae4; scrollbar-width: none; }
-  .main-nav::-webkit-scrollbar { display: none; }
-  .main-nav button { flex: 0 0 auto; font-size: 9px; white-space: nowrap; }
-  .topbar-actions { gap: 12px; }
-  .join-button { min-height: 35px; }
+  .mobile-menu-toggle { display: inline-flex; order: 2; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 1px solid #e0e5dc; border-radius: 6px; background: #fff; color: #53694f; }
+  .main-nav { display: none; order: 4; flex-basis: 100%; height: auto; margin: 9px 0 0; padding: 5px 0 10px; align-items: stretch; flex-direction: column; gap: 0; border-top: 1px solid #e8eae4; }
+  .main-nav.is-open { display: flex; }
+  .main-nav button { width: 100%; min-height: 42px; flex: 0 0 auto; padding: 0 9px; font-size: 11px; text-align: left; }
+  .main-nav button.active::after { left: 0; right: auto; top: 9px; bottom: 9px; height: auto; width: 2px; }
+  .topbar-actions { order: 3; gap: 7px; margin-left: auto; }
+  .join-button { min-height: 35px; padding: 0 9px; font-size: 10px; }
   .text-button { font-size: 11px; }
   .account-name { display: none; }
   .sign-out { margin-left: 0; padding: 4px; }
@@ -486,6 +562,10 @@ a { color: inherit; }
   .footer-links { width: 100%; margin: 8px 0 0; justify-content: flex-start; }
   .footer-bottom { gap: 8px; flex-direction: column; }
   .dashboard-main { padding: 38px 17px 55px; }
+  .profile-layout { grid-template-columns: 1fr; }
+  .profile-panel { padding: 16px; }
+  .profile-completion { width: 100%; }
+  .profile-next-step { align-items: flex-start; flex-direction: column; }
   .dashboard-heading { align-items: flex-start; flex-direction: column; gap: 15px; }
   .dashboard-heading h1 { font-size: 32px; }
   .dashboard-count { order: -1; }
@@ -534,10 +614,17 @@ a { color: inherit; }
   .application-row { align-items: flex-start; flex-wrap: wrap; gap: 10px; padding: 14px; }
   .application-info { min-width: calc(100% - 52px); }
   .application-row > .status-pill { margin-left: 48px; }
+  .application-timeline { flex-direction: column; align-items: flex-start; }
   .applicant-row { flex-wrap: wrap; padding: 9px 0; }
   .applicant-info { min-width: calc(100% - 50px); }
   .applicant-row select { margin-left: 39px; }
   .resume-link { margin-left: 39px; }
+  .applicant-filters { align-items: stretch; flex-direction: column; }
+  .applicant-status-filter { justify-content: space-between; }
+  .applicant-management { grid-template-columns: 1fr; padding-left: 39px; }
+  .applicant-management .button { justify-self: start; }
+  .resume-upload-form { grid-template-columns: 1fr; }
+  .resume-upload-form .button { justify-self: start; }
   .employer-job { padding: 15px; }
   .modal-backdrop { padding: 13px; }
   .modal { padding: 27px 21px; max-height: calc(100vh - 26px); }

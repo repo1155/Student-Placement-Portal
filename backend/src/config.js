@@ -5,8 +5,18 @@ const config = {
   mongoUri: process.env.MONGODB_URI,
   jwtSecret: process.env.JWT_SECRET,
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  smtp: {
+    host: process.env.SMTP_HOST || '',
+    port: Number(process.env.SMTP_PORT) || 587,
+    secure: process.env.SMTP_SECURE === 'true',
+    user: process.env.SMTP_USER || '',
+    pass: process.env.SMTP_PASS || '',
+    from: process.env.SMTP_FROM || ''
+  },
   isProduction: process.env.NODE_ENV === 'production'
 };
+
+config.smtp.configured = Boolean(config.smtp.host && config.smtp.from);
 
 function validateConfig() {
   const missing = ['MONGODB_URI', 'JWT_SECRET'].filter((key) => !process.env[key]);

@@ -6,6 +6,7 @@ test('resolves the main portal pages', () => {
   assert.deepEqual(resolveRoute('/'), { name: 'discover' });
   assert.deepEqual(resolveRoute('/saved'), { name: 'saved' });
   assert.deepEqual(resolveRoute('/applications'), { name: 'applications' });
+  assert.deepEqual(resolveRoute('/profile'), { name: 'profile' });
   assert.deepEqual(resolveRoute('/practice'), { name: 'practice' });
   assert.deepEqual(resolveRoute('/employer/listings'), { name: 'listings' });
 });

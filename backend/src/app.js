@@ -8,6 +8,7 @@ const authRoutes = require('./routes/auth');
 const jobRoutes = require('./routes/jobs');
 const applicationRoutes = require('./routes/applications');
 const savedRoutes = require('./routes/saved');
+const savedSearchRoutes = require('./routes/savedSearches');
 const practiceRoutes = require('./routes/practice');
 const { notFound, errorHandler } = require('./middleware/errors');
 
@@ -31,6 +32,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/jobs', jobRoutes);
 app.use('/api/applications', applicationRoutes);
 app.use('/api/saved', savedRoutes);
+app.use('/api/saved-searches', savedSearchRoutes);
 app.use('/api/practice', practiceRoutes);
 app.use(notFound);
 app.use(errorHandler);

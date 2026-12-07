@@ -7,7 +7,9 @@ import AuthModal from './features/auth/AuthModal';
 import ApplyModal from './features/applications/ApplyModal';
 import SavedPage from './features/applications/SavedPage';
 import StudentDashboard from './features/applications/StudentDashboard';
+import ProfilePage from './features/applications/ProfilePage';
 import EmployerDashboard from './features/employers/EmployerDashboard';
+import EmployerProfilePage from './features/employers/EmployerProfilePage';
 import CreateJobModal from './features/jobs/CreateJobModal';
 import DiscoverPage from './features/jobs/DiscoverPage';
 import JobDetailPage from './features/jobs/JobDetailPage';
@@ -60,7 +62,9 @@ export default function App() {
 
   const route = resolveRoute(pathname);
   const activePath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
-  const requiredRole = route.name === 'saved' || route.name === 'applications'
+  const requiredRole = route.name === 'profile'
+    ? portal.user?.role || 'student'
+    : route.name === 'saved' || route.name === 'applications'
     || route.name.startsWith('practice')
     ? 'student'
     : route.name === 'listings' ? 'employer' : null;
@@ -69,8 +73,8 @@ export default function App() {
   function onAuthSuccess(user) {
     portal.onAuthSuccess(user);
     const currentRouteMatches = user.role === 'employer'
-      ? route.name === 'listings'
-      : route.name === 'saved' || route.name === 'applications' || route.name === 'job' || route.name.startsWith('practice');
+      ? route.name === 'listings' || route.name === 'profile'
+      : route.name === 'saved' || route.name === 'applications' || route.name === 'profile' || route.name === 'job' || route.name.startsWith('practice');
     navigate(currentRouteMatches ? pathname : user.role === 'employer' ? '/employer/listings' : '/');
   }
 
@@ -102,6 +106,10 @@ export default function App() {
     />;
   } else if (route.name === 'applications') {
     page = <StudentDashboard applications={portal.applications} onDiscover={() => navigate('/')} />;
+  } else if (route.name === 'profile') {
+    page = portal.user?.role === 'employer'
+      ? <EmployerProfilePage user={portal.user} onUserUpdated={portal.updateUser} onNotice={portal.setNotice} />
+      : <ProfilePage user={portal.user} onUserUpdated={portal.updateUser} onNotice={portal.setNotice} />;
   } else if (route.name === 'practice') {
     page = <PracticePage
       onStart={(category, mode, topic) => navigate(
@@ -129,6 +137,7 @@ export default function App() {
       onNotice={portal.setNotice}
       onListingStatus={portal.changeListingStatus}
       onApplicationStatus={portal.changeApplicationStatus}
+      onManageApplicant={portal.manageApplicant}
     />;
   } else if (route.name === 'job') {
     page = <JobDetailPage
@@ -141,12 +150,14 @@ export default function App() {
     page = <DiscoverPage
       user={portal.user}
       jobs={portal.jobs}
+      totalJobs={portal.totalJobs}
       savedIds={portal.savedIds}
       appliedIds={portal.appliedIds}
       onSaveJob={portal.saveJob}
       onViewJob={(job) => navigate(`/jobs/${job._id}`)}
       searchInput={portal.searchInput}
       setSearchInput={portal.setSearchInput}
+      search={portal.search}
       setSearch={portal.setSearch}
       category={portal.category}
       setCategory={portal.setCategory}
@@ -164,6 +175,7 @@ export default function App() {
       onCreateJob={() => portal.setModal('create-job')}
       onRegister={() => portal.setModal('register')}
       onSaved={() => navigate('/saved')}
+      onSaveSearch={portal.saveSearch}
     />;
   }
 
@@ -194,13 +206,15 @@ export default function App() {
     />}
     {portal.modal === 'create-job' && <CreateJobModal
       onClose={() => portal.setModal('')}
-      onCreated={(job) => {
-        portal.onJobCreated(job);
+      onCreated={(job, emailNotifications) => {
+        portal.onJobCreated(job, emailNotifications);
         navigate('/employer/listings');
       }}
     />}
     {portal.applyJob && <ApplyModal
       job={portal.applyJob}
+      resumeUrl={portal.user?.resumeUrl || ''}
+      resumeFileName={portal.user?.resumeFileName || ''}
       onClose={() => portal.setApplyJob(null)}
       onApplied={portal.onApplicationSubmitted}
     />}

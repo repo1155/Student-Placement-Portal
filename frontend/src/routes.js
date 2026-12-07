@@ -2,6 +2,7 @@ const routes = {
   '/': { name: 'discover' },
   '/saved': { name: 'saved' },
   '/applications': { name: 'applications' },
+  '/profile': { name: 'profile' },
   '/practice': { name: 'practice' },
   '/employer/listings': { name: 'listings' }
 };

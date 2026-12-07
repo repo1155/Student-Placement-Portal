@@ -13,11 +13,10 @@ export default function JobDetailPage({ id, listedJob, onBack, onApply }) {
     if (listedJob) {
       setJob(listedJob);
       setError('');
-      return () => { cancelled = true; };
+    } else {
+      setJob(null);
+      setError('');
     }
-
-    setJob(null);
-    setError('');
     api(`/jobs/${id}`).then((result) => {
       if (!cancelled) setJob(result.job);
     }).catch((requestError) => {
@@ -44,6 +43,13 @@ export default function JobDetailPage({ id, listedJob, onBack, onApply }) {
           <strong>{job.pay}</strong>
         </div>
         <section className="detail-section"><h2>About this opportunity</h2><p>{job.description}</p></section>
+        {(job.employer?.companyDescription || job.employer?.companyWebsite || job.employer?.companyLinkedIn || job.employer?.industry || job.employer?.companySize) && <section className="detail-section company-detail-section">
+          <h2>About {job.employer?.company || job.company}</h2>
+          {job.employer?.companyDescription && <p>{job.employer.companyDescription}</p>}
+          {(job.employer?.industry || job.employer?.companySize) && <p className="company-profile-meta">{[job.employer.industry, job.employer.companySize && `${job.employer.companySize} employees`].filter(Boolean).join(' · ')}</p>}
+          {job.employer?.companyWebsite && <a className="company-website" href={job.employer.companyWebsite} target="_blank" rel="noreferrer">Visit company website <ArrowRight size={14} /></a>}
+          {job.employer?.companyLinkedIn && <a className="company-website" href={job.employer.companyLinkedIn} target="_blank" rel="noreferrer">Company LinkedIn <ArrowRight size={14} /></a>}
+        </section>}
         {job.requirements?.length > 0 && <section className="detail-section">
           <h2>What you’ll bring</h2>
           <ul>{job.requirements.map((item) => <li key={item}>{item}</li>)}</ul>

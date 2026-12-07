@@ -4,6 +4,8 @@ const Job = require('../models/Job');
 const Application = require('../models/Application');
 const { authenticate, requireRole } = require('../middleware/auth');
 const { asyncRoute, validate } = require('../utils/validation');
+const { notifyMatchingSearches } = require('../services/jobAlerts');
+const { config } = require('../config');
 
 const router = express.Router();
 const jobSchema = z.object({
@@ -42,7 +44,10 @@ router.get('/', asyncRoute(async (req, res) => {
       .skip((page - 1) * limit).limit(limit).lean(),
     Job.countDocuments(filter)
   ]);
-  res.json({ jobs, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+  res.json({
+    jobs: jobs.map((job) => ({ ...job, company: job.employer?.company || job.company })),
+    pagination: { page, limit, total, pages: Math.ceil(total / limit) }
+  });
 }));
 
 router.get('/mine', authenticate, requireRole('employer'), asyncRoute(async (req, res) => {
@@ -53,19 +58,42 @@ router.get('/mine', authenticate, requireRole('employer'), asyncRoute(async (req
     { $group: { _id: '$job', count: { $sum: 1 } } }
   ]);
   const countByJob = new Map(counts.map(({ _id, count }) => [_id.toString(), count]));
-  res.json({ jobs: jobs.map((job) => ({ ...job, applicationCount: countByJob.get(job._id.toString()) || 0 })) });
+  res.json({
+    jobs: jobs.map((job) => ({
+      ...job,
+      company: req.user.company || job.company,
+      applicationCount: countByJob.get(job._id.toString()) || 0
+    }))
+  });
 }));
 
 router.get('/:id', asyncRoute(async (req, res) => {
-  const job = await Job.findOne({ _id: req.params.id, status: 'open' }).populate('employer', 'company name').lean();
+  const job = await Job.findOne({ _id: req.params.id, status: 'open' })
+    .populate('employer', 'company name companyWebsite companyDescription companyLinkedIn industry companySize')
+    .lean();
   if (!job) return res.status(404).json({ message: 'This opportunity is no longer available.' });
-  return res.json({ job });
+  return res.json({ job: { ...job, company: job.employer?.company || job.company } });
 }));
 
 router.post('/', authenticate, requireRole('employer'), asyncRoute(async (req, res) => {
   const data = validate(jobSchema, req.body);
   const job = await Job.create({ ...data, employer: req.user.id, company: req.user.company });
-  res.status(201).json({ job });
+  let emailNotifications;
+  try {
+    emailNotifications = await notifyMatchingSearches(job);
+  } catch (error) {
+    console.error('Unable to process saved-search email alerts:', error.message);
+    emailNotifications = {
+      configured: config.smtp.configured,
+      sent: 0,
+      failed: 0,
+      message: 'Email alert processing failed; the opportunity was published successfully.'
+    };
+  }
+  if (!emailNotifications.configured) {
+    emailNotifications.message = 'Email alerts require SMTP configuration; no emails were sent.';
+  }
+  res.status(201).json({ job, emailNotifications });
 }));
 
 router.patch('/:id/status', authenticate, requireRole('employer'), asyncRoute(async (req, res) => {
@@ -83,7 +111,7 @@ router.get('/:id/applications', authenticate, requireRole('employer'), asyncRout
   const job = await Job.findOne({ _id: req.params.id, employer: req.user.id });
   if (!job) return res.status(404).json({ message: 'Job not found or you do not own it.' });
   const applications = await Application.find({ job: job.id })
-    .populate('student', 'name email school major graduationYear')
+    .populate('student', 'name email school major graduationYear bio portfolioUrl linkedinUrl skills')
     .sort({ createdAt: -1 }).lean();
   res.json({ applications });
 }));

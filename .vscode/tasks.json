@@ -1,0 +1,12 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Start Student Placement Portal",
+			"type": "shell",
+			"command": "MONGO_ROOT_USERNAME=pathway_local MONGO_ROOT_PASSWORD=pathway-local-db-pass JWT_SECRET=local-dev-only-secret-not-for-production-2026 docker compose up --build",
+			"isBackground": true,
+			"problemMatcher": []
+		}
+	]
+}

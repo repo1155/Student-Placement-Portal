@@ -66,11 +66,19 @@ function EmptyResults({ onClear }) {
 }
 
 export default function DiscoverPage({
-  user, jobs, savedIds, appliedIds,
-  onSaveJob, onViewJob, searchInput, setSearchInput, setSearch, category, setCategory,
+  user, jobs, totalJobs, savedIds, appliedIds,
+  onSaveJob, onViewJob, search, searchInput, setSearchInput, setSearch, category, setCategory, onSaveSearch,
   workMode, setWorkMode, sortOrder, setSortOrder, error, onRetry, loading,
   loadingMore, hasMore, page, onLoadMore, onCreateJob, onRegister, onSaved
 }) {
+  const hasActiveFilters = Boolean(search || searchInput || category !== 'All roles' || workMode);
+  function clearFilters() {
+    setSearch('');
+    setSearchInput('');
+    setCategory('All roles');
+    setWorkMode('');
+  }
+
   return <main>
     <Hero />
     <section className="opportunity-section" id="opportunities">
@@ -78,7 +86,7 @@ export default function DiscoverPage({
         <div><div className="eyebrow"><span className="eyebrow-line" /> YOUR NEXT MOVE</div><h2>Find the work that<br /><span>feels like you.</span></h2></div>
         <div className="section-aside">
           <p>Meaningful work. Room to learn.<br />A team ready to meet you where you are.</p>
-          <span className="open-count"><span /> {jobs.length} opportunities to explore</span>
+          <span className="open-count"><span /> {loading ? 'Finding opportunities…' : `${totalJobs} opportunities to explore`}</span>
         </div>
       </div>
       <OpportunitySearch
@@ -93,13 +101,24 @@ export default function DiscoverPage({
         {user?.role === 'student' && <button className="saved-filter" onClick={onSaved}><Heart size={15} /> Saved opportunities</button>}
       </div>
       <div className="listings-heading">
-        <div><span className="listing-counter">{jobs.length}</span> roles worth a look</div>
-        <label className="sort-button">Sort by
-          <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)} aria-label="Sort opportunities">
-            <option value="recommended">Recommended</option><option value="recent">Recently added</option>
-          </select>
-          <ChevronDown size={15} />
-        </label>
+        <div>
+          <span className="listing-counter">{jobs.length}</span>
+          {totalJobs === jobs.length ? ' roles worth a look' : ` of ${totalJobs} roles worth a look`}
+        </div>
+        <div className="listing-controls">
+          {user?.role === 'student' && hasActiveFilters && <button className="clear-filters" onClick={() => onSaveSearch({
+            query: searchInput.trim() || search,
+            category: category === 'All roles' ? '' : category,
+            workMode
+          })}>Save this search</button>}
+          {hasActiveFilters && <button className="clear-filters" onClick={clearFilters}>Clear filters</button>}
+          <label className="sort-button">Sort by
+            <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)} aria-label="Sort opportunities">
+              <option value="recommended">Recommended</option><option value="recent">Recently added</option>
+            </select>
+            <ChevronDown size={15} />
+          </label>
+        </div>
       </div>
       {error && <div className="error-banner" role="alert"><span>{error}</span><button onClick={onRetry}>Try again</button></div>}
       {loading ? <div className="loading-state"><span className="spinner" />Finding your next opportunity…</div> : jobs.length ?
@@ -112,12 +131,7 @@ export default function DiscoverPage({
           onSave={onSaveJob}
           onView={onViewJob}
         />)}</div> :
-        <EmptyResults onClear={() => {
-          setSearch('');
-          setSearchInput('');
-          setCategory('All roles');
-          setWorkMode('');
-        }} />}
+        <EmptyResults onClear={clearFilters} />}
       {!loading && hasMore && <div className="load-more-wrap">
         <Button variant="outline" disabled={loadingMore} onClick={() => onLoadMore(page + 1)}>{loadingMore ? 'Loading…' : 'Show more opportunities'} <ArrowDown size={15} /></Button>
       </div>}

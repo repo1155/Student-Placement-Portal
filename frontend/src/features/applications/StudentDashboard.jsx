@@ -7,6 +7,13 @@ export default function StudentDashboard({ applications, onDiscover }) {
   const activeCount = applications.filter((application) => ['submitted', 'reviewing', 'interview'].includes(application.status)).length;
   const interviewCount = applications.filter((application) => application.status === 'interview').length;
   const offerCount = applications.filter((application) => application.status === 'offer').length;
+  const statusLabels = {
+    submitted: 'Application submitted',
+    reviewing: 'Application in review',
+    interview: 'Interview',
+    offer: 'Offer',
+    rejected: 'Not selected'
+  };
 
   return <main className="dashboard-main">
     <div className="dashboard-heading">
@@ -31,6 +38,16 @@ export default function StudentDashboard({ applications, onDiscover }) {
             <span><MapPin size={14} />{application.job?.location}</span>
             <span>Applied {new Date(application.createdAt).toLocaleDateString()}</span>
           </div>
+          <ol className="application-timeline" aria-label="Application status history">
+            {(application.statusHistory?.length ? application.statusHistory : [{ status: application.status, changedAt: application.createdAt }]).map((event, eventIndex) => {
+              const changedAt = event.changedAt || application.createdAt;
+              return <li key={`${event.status}-${changedAt}-${eventIndex}`}>
+              <span className="timeline-dot" />
+              <span>{statusLabels[event.status] || event.status}</span>
+              <time dateTime={changedAt}>{new Date(changedAt).toLocaleDateString()}</time>
+            </li>;
+            })}
+          </ol>
         </div>
         <StatusPill status={application.status} />
       </article>)}

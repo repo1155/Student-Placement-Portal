@@ -17,7 +17,7 @@ export default function CreateJobModal({ onClose, onCreated }) {
     data.skills = data.skills.split(',').map((item) => item.trim()).filter(Boolean);
     try {
       const result = await api('/jobs', { method: 'POST', body: JSON.stringify(data) });
-      onCreated(result.job);
+      onCreated(result.job, result.emailNotifications);
       onClose();
     } catch (err) {
       setError(err.message);

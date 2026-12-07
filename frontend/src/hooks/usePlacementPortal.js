@@ -20,6 +20,7 @@ export default function usePlacementPortal() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
+  const [totalJobs, setTotalJobs] = useState(0);
   const [page, setPage] = useState(1);
   const [error, setError] = useState('');
   const [authReady, setAuthReady] = useState(false);
@@ -37,6 +38,7 @@ export default function usePlacementPortal() {
       if (workMode) params.set('workMode', workMode);
       const result = await api(`/jobs?${params}`);
       setJobs((previous) => requestedPage === 1 ? result.jobs : [...previous, ...result.jobs]);
+      setTotalJobs(result.pagination.total);
       setPage(requestedPage);
       setHasMore(requestedPage < result.pagination.pages);
     } catch (err) {
@@ -138,11 +140,44 @@ export default function usePlacementPortal() {
 
   const changeApplicationStatus = async (id, status, jobId) => {
     try {
-      await api(`/applications/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+      const { application, notification } = await api(`/applications/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
       setApplicants((previous) => ({
         ...previous,
-        [jobId]: previous[jobId].map((application) => application._id === id ? { ...application, status } : application)
+        [jobId]: previous[jobId].map((item) => item._id === id ? { ...item, ...application, status } : item)
       }));
+      setNotice(notification?.message || (notification?.sent
+        ? 'Application status updated and student notified by email.'
+        : 'Application status updated.'));
+    } catch (err) {
+      setNotice(err.message);
+    }
+  };
+
+  const manageApplicant = async (id, updates, jobId) => {
+    try {
+      const { application } = await api(`/applications/${id}/management`, {
+        method: 'PATCH',
+        body: JSON.stringify(updates)
+      });
+      setApplicants((previous) => ({
+        ...previous,
+        [jobId]: previous[jobId].map((item) => item._id === id ? { ...item, ...application } : item)
+      }));
+      setNotice('Candidate notes saved.');
+      return true;
+    } catch (err) {
+      setNotice(err.message);
+      return false;
+    }
+  };
+
+  const saveSearch = async (criteria) => {
+    try {
+      const result = await api('/saved-searches', {
+        method: 'POST',
+        body: JSON.stringify({ ...criteria, emailAlerts: true })
+      });
+      setNotice(result.emailAlertsMessage || 'Search saved. Manage email alerts from your profile.');
     } catch (err) {
       setNotice(err.message);
     }
@@ -152,10 +187,16 @@ export default function usePlacementPortal() {
     setEmployerJobs((previous) => previous.map((job) => job._id === id ? { ...job, status } : job));
   };
 
-  const onJobCreated = (job) => {
+  const onJobCreated = (job, emailNotifications) => {
     setEmployerJobs((previous) => [{ ...job, applicationCount: 0 }, ...previous]);
     setApplicants((previous) => ({ ...previous, [job._id]: [] }));
-    setNotice('Your opportunity is live. Thanks for helping someone take a first step!');
+    const alertMessage = emailNotifications?.message
+      || (emailNotifications?.failed ? `${emailNotifications.failed} saved-search email alert(s) could not be delivered.` : '');
+    const deliveryMessage = alertMessage
+      || (emailNotifications?.sent
+        ? `${emailNotifications.sent} matching email alert(s) sent.`
+        : 'No matching saved-search alerts were sent.');
+    setNotice(`Your opportunity is live. ${deliveryMessage}`);
   };
 
   const onApplicationSubmitted = (job) => {
@@ -168,12 +209,14 @@ export default function usePlacementPortal() {
     setNotice('Application submitted! Fingers crossed for your next step.');
   };
 
+  const updateUser = (updatedUser) => setUser(updatedUser);
+
   return {
     user, jobs, applications, savedJobs, employerJobs, applicants, authReady,
     search, setSearch, searchInput, setSearchInput, sortOrder, setSortOrder, category, setCategory,
     workMode, setWorkMode, modal, setModal, applyJob, setApplyJob,
-    notice, setNotice, loading, loadingMore, hasMore, page, error, loadJobs, loadUserData,
-    appliedIds, savedIds, onAuthSuccess, beginApply, signOut, saveJob,
-    changeApplicationStatus, changeListingStatus, onJobCreated, onApplicationSubmitted
+    notice, setNotice, loading, loadingMore, hasMore, totalJobs, page, error, loadJobs, loadUserData,
+    appliedIds, savedIds, onAuthSuccess, updateUser, beginApply, signOut, saveJob,
+    changeApplicationStatus, manageApplicant, saveSearch, changeListingStatus, onJobCreated, onApplicationSubmitted
   };
 }
