@@ -1,4 +1,4 @@
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import Brand from './Brand';
 import Button from './Button';
@@ -6,11 +6,17 @@ import { initials } from '../utils/presentation';
 
 export default function PortalHeader({ user, activePath, onNavigate, onLogin, onRegister, onSignOut }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState(() => window.localStorage.getItem('pathway-theme') || 'light');
   const menuToggleRef = useRef(null);
   const navigate = (path) => {
     setMenuOpen(false);
     onNavigate(path);
   };
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem('pathway-theme', theme);
+  }, [theme]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -44,6 +50,15 @@ export default function PortalHeader({ user, activePath, onNavigate, onLogin, on
         </>}
       </nav>
       <div className="topbar-actions">
+        <button
+          className="theme-toggle"
+          type="button"
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+          title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+          onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
+        >
+          {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+        </button>
         {user ? <div className="account-menu">
           <div className="avatar">{initials(user.name)}</div>
           <span className="account-name">{user.name.split(' ')[0]}</span>
