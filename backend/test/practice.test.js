@@ -2,6 +2,17 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const PracticeAttempt = require('../src/models/PracticeAttempt');
 const { categories, generateQuestions, publicQuestion } = require('../src/practice/questions');
+const { leetcodeQuestions } = require('../src/practice/leetcode');
+
+test('LeetCode catalog contains at least 150 unique linked questions', () => {
+  assert.ok(leetcodeQuestions.length >= 150);
+  assert.equal(new Set(leetcodeQuestions.map((question) => question.id)).size, leetcodeQuestions.length);
+  assert.equal(new Set(leetcodeQuestions.map((question) => question.slug)).size, leetcodeQuestions.length);
+  for (const question of leetcodeQuestions) {
+    assert.equal(question.url, `https://leetcode.com/problems/${question.slug}/`);
+    assert.ok(['Easy', 'Medium', 'Hard'].includes(question.difficulty));
+  }
+});
 
 test('every practice category generates valid, unexposed questions', () => {
   assert.equal(categories.length, 4);

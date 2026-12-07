@@ -1,5 +1,10 @@
 const mongoose = require('mongoose');
 
+const leetcodeProgressSchema = new mongoose.Schema({
+  questionId: { type: String, required: true, trim: true },
+  completedAt: { type: Date, required: true, default: Date.now }
+}, { _id: false });
+
 const userSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 80 },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
@@ -22,7 +27,8 @@ const userSchema = new mongoose.Schema({
   companyLinkedIn: { type: String, trim: true, maxlength: 250, default: '' },
   industry: { type: String, trim: true, maxlength: 80, default: '' },
   companySize: { type: String, trim: true, maxlength: 40, default: '' },
-  savedJobs: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Job' }]
+  savedJobs: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Job' }],
+  leetcodeProgress: { type: [leetcodeProgressSchema], default: [] }
 }, { timestamps: true });
 
 module.exports = mongoose.model('User', userSchema);

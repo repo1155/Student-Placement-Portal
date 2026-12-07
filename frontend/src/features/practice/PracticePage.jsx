@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight, Award, BookOpenText, Brain, Calculator, CheckCircle2,
-  Code2, Flame, LockKeyhole, Sparkles, Target
+  Code2, ExternalLink, Flame, LockKeyhole, Search, Sparkles, Target
 } from 'lucide-react';
 import { api } from '../../api';
 import Button from '../../components/Button';
@@ -19,17 +19,27 @@ export default function PracticePage({ onStart, onOpenResult, onResumeAttempt })
   const [selectedMode, setSelectedMode] = useState('standard');
   const [selectedTopics, setSelectedTopics] = useState({});
   const [attempts, setAttempts] = useState([]);
+  const [leetcode, setLeetcode] = useState({ minimumTarget: 150, completedCount: 0, questions: [] });
+  const [leetcodeSearch, setLeetcodeSearch] = useState('');
+  const [leetcodeDifficulty, setLeetcodeDifficulty] = useState('All');
+  const [leetcodeTopic, setLeetcodeTopic] = useState('All');
+  const [leetcodeUpdating, setLeetcodeUpdating] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let active = true;
-    Promise.all([api('/practice/categories'), api('/practice/attempts/mine')])
-      .then(([categoryResult, attemptResult]) => {
+    Promise.all([
+      api('/practice/categories'),
+      api('/practice/attempts/mine'),
+      api('/practice/leetcode')
+    ])
+      .then(([categoryResult, attemptResult, leetcodeResult]) => {
         if (!active) return;
         setCategories(categoryResult.categories);
         setModes(categoryResult.modes || categoryResult.categories[0]?.modes || []);
         setAttempts(attemptResult.attempts);
+        setLeetcode(leetcodeResult);
       })
       .catch((requestError) => {
         if (active) setError(requestError.message);
@@ -48,6 +58,39 @@ export default function PracticePage({ onStart, onOpenResult, onResumeAttempt })
   const bestScore = completedAttempts.length
     ? Math.max(...completedAttempts.map((attempt) => attempt.score))
     : 0;
+  const leetcodeTopics = useMemo(
+    () => [...new Set(leetcode.questions.map((question) => question.topic))].sort(),
+    [leetcode.questions]
+  );
+  const filteredLeetcode = useMemo(() => leetcode.questions.filter((question) => {
+    const matchesSearch = `${question.id} ${question.title} ${question.topic}`
+      .toLowerCase()
+      .includes(leetcodeSearch.trim().toLowerCase());
+    const matchesDifficulty = leetcodeDifficulty === 'All' || question.difficulty === leetcodeDifficulty;
+    const matchesTopic = leetcodeTopic === 'All' || question.topic === leetcodeTopic;
+    return matchesSearch && matchesDifficulty && matchesTopic;
+  }), [leetcode.questions, leetcodeSearch, leetcodeDifficulty, leetcodeTopic]);
+
+  async function toggleLeetcodeQuestion(question) {
+    setLeetcodeUpdating(question.id);
+    try {
+      const result = await api(`/practice/leetcode/${question.id}/completed`, {
+        method: 'PATCH',
+        body: JSON.stringify({ completed: !question.completed })
+      });
+      setLeetcode((current) => ({
+        ...current,
+        completedCount: result.completedCount,
+        questions: current.questions.map((item) => item.id === question.id
+          ? { ...item, completed: !question.completed, completedAt: !question.completed ? new Date().toISOString() : null }
+          : item)
+      }));
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setLeetcodeUpdating('');
+    }
+  }
 
   return <main className="practice-main">
     <section className="practice-hero">
@@ -128,6 +171,65 @@ export default function PracticePage({ onStart, onOpenResult, onResumeAttempt })
           </article>;
         })}
       </div></>}
+    </section>
+
+    <section className="leetcode-practice">
+      <div className="practice-section-heading leetcode-heading">
+        <div><div className="eyebrow">CODING INTERVIEW PRACTICE</div><h2>LeetCode question bank</h2></div>
+        <span>{leetcode.completedCount} / {leetcode.minimumTarget} completed</span>
+      </div>
+      <div className="leetcode-progress" aria-label="LeetCode completion progress">
+        <div
+          className="leetcode-progress-fill"
+          style={{ width: `${Math.min(100, (leetcode.completedCount / leetcode.minimumTarget) * 100)}%` }}
+        />
+      </div>
+      <div className="leetcode-controls">
+        <label className="leetcode-search">
+          <Search size={14} />
+          <input
+            value={leetcodeSearch}
+            onChange={(event) => setLeetcodeSearch(event.target.value)}
+            placeholder="Search title, ID, or topic"
+            aria-label="Search LeetCode questions"
+          />
+        </label>
+        <select value={leetcodeDifficulty} onChange={(event) => setLeetcodeDifficulty(event.target.value)} aria-label="Filter by difficulty">
+          {['All', 'Easy', 'Medium', 'Hard'].map((difficulty) => <option key={difficulty}>{difficulty}</option>)}
+        </select>
+        <select value={leetcodeTopic} onChange={(event) => setLeetcodeTopic(event.target.value)} aria-label="Filter by topic">
+          <option>All</option>
+          {leetcodeTopics.map((topic) => <option key={topic}>{topic}</option>)}
+        </select>
+      </div>
+      <div className="leetcode-table-wrap">
+        <table className="leetcode-table">
+          <thead>
+            <tr><th>Complete</th><th>Question</th><th>Topic</th><th>Difficulty</th><th>Link</th></tr>
+          </thead>
+          <tbody>
+            {filteredLeetcode.map((question) => <tr key={question.id} className={question.completed ? 'leetcode-completed' : ''}>
+              <td>
+                <button
+                  className={`leetcode-check ${question.completed ? 'checked' : ''}`}
+                  type="button"
+                  aria-label={`${question.completed ? 'Mark incomplete' : 'Mark complete'}: ${question.title}`}
+                  aria-pressed={question.completed}
+                  disabled={leetcodeUpdating === question.id}
+                  onClick={() => toggleLeetcodeQuestion(question)}
+                >
+                  {question.completed && <CheckCircle2 size={15} />}
+                </button>
+              </td>
+              <td><strong>{question.title}</strong><small>#{question.id}</small></td>
+              <td><span className="leetcode-topic">{question.topic}</span></td>
+              <td><span className={`leetcode-difficulty difficulty-${question.difficulty.toLowerCase()}`}>{question.difficulty}</span></td>
+              <td><a className="leetcode-link" href={question.url} target="_blank" rel="noreferrer" aria-label={`Open ${question.title} on LeetCode`}>Open <ExternalLink size={13} /></a></td>
+            </tr>)}
+          </tbody>
+        </table>
+        {filteredLeetcode.length === 0 && <div className="leetcode-empty">No LeetCode questions match these filters.</div>}
+      </div>
     </section>
 
     <section className="practice-lower-grid">

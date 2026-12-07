@@ -4,6 +4,7 @@ const PracticeAttempt = require('../models/PracticeAttempt');
 const { authenticate, requireRole } = require('../middleware/auth');
 const { asyncRoute, validate } = require('../utils/validation');
 const { categories, generateQuestions, getCategory, publicQuestion } = require('../practice/questions');
+const { leetcodeQuestions } = require('../practice/leetcode');
 
 const router = express.Router();
 const quizModes = {
@@ -56,6 +57,42 @@ router.get('/categories', (req, res) => {
     })),
     modes
   });
+
+  router.get('/leetcode', authenticate, requireRole('student'), asyncRoute(async (req, res) => {
+    const completed = new Map((req.user.leetcodeProgress || []).map((item) => [item.questionId, item.completedAt]));
+    res.json({
+      minimumTarget: 150,
+      completedCount: leetcodeQuestions.filter((question) => completed.has(question.id)).length,
+      questions: leetcodeQuestions.map((question) => ({
+        ...question,
+        completed: completed.has(question.id),
+        completedAt: completed.get(question.id) || null
+      }))
+    });
+  }));
+
+  router.patch('/leetcode/:id/completed', authenticate, requireRole('student'), asyncRoute(async (req, res) => {
+    const { completed } = validate(z.object({
+      completed: z.boolean()
+    }), req.body);
+    const question = leetcodeQuestions.find((item) => item.id === req.params.id);
+    if (!question) return res.status(404).json({ message: 'LeetCode question not found.' });
+
+    const progress = req.user.leetcodeProgress || [];
+    const existingIndex = progress.findIndex((item) => item.questionId === question.id);
+    if (completed && existingIndex === -1) {
+      progress.push({ questionId: question.id, completedAt: new Date() });
+    } else if (!completed && existingIndex !== -1) {
+      progress.splice(existingIndex, 1);
+    }
+    req.user.leetcodeProgress = progress;
+    await req.user.save();
+
+    res.json({
+      completed,
+      completedCount: progress.filter((item) => leetcodeQuestions.some((entry) => entry.id === item.questionId)).length
+    });
+  }));
 });
 
 router.post('/attempts', authenticate, requireRole('student'), asyncRoute(async (req, res) => {

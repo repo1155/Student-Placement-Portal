@@ -413,6 +413,39 @@ a { color: inherit; }
 .recent-attempt.resume-attempt > b { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; white-space: nowrap; }
 .practice-first-run { display: flex; align-items: center; gap: 9px; padding: 17px 0 7px; border-top: 1px solid #eff0ec; color: #81877c; font-size: 9px; line-height: 1.5; }
 .practice-first-run svg { flex: 0 0 auto; color: #86937f; }
+.leetcode-practice { margin-top: 32px; padding: 20px; border: 1px solid #e6e9e1; border-radius: 10px; background: #fff; }
+.leetcode-heading { margin-bottom: 14px; }
+.leetcode-heading > span { color: #47704a; font-weight: 700; }
+.leetcode-progress { height: 7px; overflow: hidden; border-radius: 999px; background: #edf0e8; }
+.leetcode-progress-fill { height: 100%; border-radius: 999px; background: #4e7655; transition: width .2s ease; }
+.leetcode-controls { display: grid; grid-template-columns: minmax(220px,1fr) 120px 150px; gap: 9px; margin: 16px 0 12px; }
+.leetcode-search { min-height: 38px; display: flex; align-items: center; gap: 8px; padding: 0 11px; border: 1px solid #e3e7df; border-radius: 7px; color: #879083; }
+.leetcode-search:focus-within { border-color: #91a992; box-shadow: 0 0 0 3px #dce9da7a; }
+.leetcode-search input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: #394137; font-size: 10px; }
+.leetcode-controls select { min-height: 38px; padding: 0 9px; border: 1px solid #e3e7df; border-radius: 7px; background: #fff; color: #596254; font-size: 10px; }
+.leetcode-table-wrap { max-height: 520px; overflow: auto; border: 1px solid #e9ece5; border-radius: 8px; }
+.leetcode-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+.leetcode-table th { position: sticky; top: 0; z-index: 2; height: 38px; padding: 0 10px; border-bottom: 1px solid #e7eae3; background: #f7f8f4; color: #7d8478; font-size: 8px; text-align: left; letter-spacing: .5px; }
+.leetcode-table th:first-child { width: 72px; text-align: center; }
+.leetcode-table td { height: 52px; padding: 7px 10px; border-bottom: 1px solid #eff1ec; color: #62695f; }
+.leetcode-table tbody tr:last-child td { border-bottom: 0; }
+.leetcode-table tbody tr:hover { background: #fafbf8; }
+.leetcode-completed { background: #f7faf5; }
+.leetcode-completed td:nth-child(2) strong { color: #687264; text-decoration: line-through; text-decoration-color: #9eaa98; }
+.leetcode-table td:nth-child(2) { display: grid; gap: 3px; min-width: 220px; }
+.leetcode-table td:nth-child(2) strong { color: #3f493d; font-size: 10px; }
+.leetcode-table td:nth-child(2) small { color: #9a9f95; font-size: 8px; }
+.leetcode-check { width: 28px; height: 28px; display: grid; place-items: center; margin: 0 auto; border: 1px solid #d9ded4; border-radius: 50%; background: #fff; color: #fff; }
+.leetcode-check:hover { border-color: #91a992; }
+.leetcode-check.checked { border-color: #668968; background: #668968; }
+.leetcode-topic { color: #687267; white-space: nowrap; }
+.leetcode-difficulty { display: inline-flex; min-width: 56px; justify-content: center; padding: 5px 7px; border-radius: 20px; font-size: 8px; font-weight: 700; }
+.difficulty-easy { color: #39704a; background: #edf6ee; }
+.difficulty-medium { color: #9a7042; background: #faf1df; }
+.difficulty-hard { color: #9a5949; background: #faece8; }
+.leetcode-link { display: inline-flex; align-items: center; gap: 5px; color: #4e7252; font-size: 9px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.leetcode-link:hover { text-decoration: underline; }
+.leetcode-empty { min-height: 90px; display: grid; place-items: center; color: #858b80; font-size: 10px; }
 .practice-quiz-main { max-width: 1000px; min-height: 65vh; }
 .quiz-topline { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
 .quiz-topline .back-link,.practice-results-main > .back-link { margin-bottom: 0; }
@@ -593,6 +626,14 @@ a { color: inherit; }
   .practice-section-heading h2 { font-size: 21px; }
   .practice-mode-picker { grid-template-columns: 1fr; }
   .practice-track-grid,.practice-lower-grid { grid-template-columns: 1fr; }
+  .leetcode-practice { padding: 15px 12px; }
+  .leetcode-controls { grid-template-columns: 1fr 1fr; }
+  .leetcode-search { grid-column: 1 / -1; }
+  .leetcode-table th:nth-child(3),.leetcode-table td:nth-child(3) { display: none; }
+  .leetcode-table th:nth-child(4),.leetcode-table td:nth-child(4) { display: none; }
+  .leetcode-table th:first-child { width: 48px; }
+  .leetcode-table td:nth-child(2) { min-width: 150px; }
+  .leetcode-table td { padding-left: 6px; padding-right: 6px; }
   .track-footer { align-items: flex-start; flex-direction: column; }
   .track-footer .button { width: 100%; }
   .practice-quiz-main { padding-top: 26px; }
